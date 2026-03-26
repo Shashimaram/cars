@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Manish Cars — Find Your Dream Car{% endblock %}
+
+{% block content %}
+{% if not selected_brand %}
+{# ── Landing: Brand logo grid ──────────────────────────────── #}
+<section class="hero-section">
+    <h1>Find your next car</h1>
+    <p class="hero-sub">Choose a brand to browse listings</p>
+</section>
+
+<section class="brand-logo-grid">
+    {% for brand in brands %}
+    <a href="{{ url_for('index', brand=brand) }}" class="brand-logo-card">
+        <div class="brand-logo-icon" style="background: {{ brand_colors.get(brand, '#444') }};">
+            <span>{{ brand[0] }}</span>
+        </div>
+        <div class="brand-logo-name">{{ brand }}</div>
+    </a>
+    {% endfor %}
+</section>
+
+<section class="all-listings-section">
+    <div class="results-header">
+        <h2>Recent Listings</h2>
+        <span class="results-count">{{ cars|length }} car{{ 's' if cars|length != 1 else '' }}</span>
+    </div>
+    {% if cars %}
+    <div class="car-grid">
+        {% for car in cars %}
+        <a href="{{ url_for('car_detail', car_id=car['id']) }}" class="car-card">
+            <div class="card-image">
+                {% if car['image_filename'] %}
+                <img src="{{ url_for('static', filename='uploads/' + car['image_filename']) }}" alt="{{ car['brand'] }} {{ car['model'] }}">
+                {% else %}
+                <div class="placeholder-img">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+                        <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+                        <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+                        <path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0H9"/>
+                    </svg>
+                    <span>{{ car['brand'] }} {{ car['model'] }}</span>
+                </div>
+                {% endif %}
+                <span class="title-badge title-{{ car['title_status']|lower }}">{{ car['title_status'] }}</span>
+            </div>
+            <div class="card-body">
+                <div class="card-price">${{ "{:,.0f}".format(car['price']) }}</div>
+                <div class="card-title">{{ car['year'] }} {{ car['brand'] }} {{ car['model'] }}</div>
+                <div class="card-meta">
+                    <span>{{ "{:,}".format(car['mileage']) }} mi</span>
+                    <span class="meta-dot"></span>
+                    <span>{{ car['fuel_type'] }}</span>
+                    <span class="meta-dot"></span>
+                    <span>{{ car['transmission'] }}</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
+{% else %}
+{# ── Brand selected: Title filter + car grid ───────────────── #}
+<section class="brand-header-bar">
+    <a href="{{ url_for('index') }}" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        All Brands
+    </a>
+    <div class="brand-header-info">
+        <div class="brand-header-logo" style="background: {{ brand_colors.get(selected_brand, '#444') }};">
+            <span>{{ selected_brand[0] }}</span>
+        </div>
+        <h1>{{ selected_brand }}</h1>
+    </div>
+</section>
+
+<section class="title-filter">
+    <span class="title-filter-label">Title Status:</span>
+    <div class="title-chips">
+        <a href="{{ url_for('index', brand=selected_brand) }}"
+           class="chip {% if not selected_title %}chip-active{% endif %}">
+            All
+        </a>
+        {% for ts in title_statuses %}
+        <a href="{{ url_for('index', brand=selected_brand, title=ts) }}"
+           class="chip chip-title chip-title-{{ ts|lower }} {% if selected_title == ts %}chip-active{% endif %}">
+            {{ ts }}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<div class="results-header">
+    <h2>{{ selected_brand }}{% if selected_title %} &middot; {{ selected_title }}{% endif %}</h2>
+    <span class="results-count">{{ cars|length }} listing{{ 's' if cars|length != 1 else '' }}</span>
+</div>
+
+{% if cars %}
+<div class="car-grid">
+    {% for car in cars %}
+    <a href="{{ url_for('car_detail', car_id=car['id']) }}" class="car-card">
+        <div class="card-image">
+            {% if car['image_filename'] %}
+            <img src="{{ url_for('static', filename='uploads/' + car['image_filename']) }}" alt="{{ car['brand'] }} {{ car['model'] }}">
+            {% else %}
+            <div class="placeholder-img">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+                    <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+                    <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+                    <path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0H9"/>
+                </svg>
+                <span>{{ car['brand'] }} {{ car['model'] }}</span>
+            </div>
+            {% endif %}
+            <span class="title-badge title-{{ car['title_status']|lower }}">{{ car['title_status'] }}</span>
+        </div>
+        <div class="card-body">
+            <div class="card-price">${{ "{:,.0f}".format(car['price']) }}</div>
+            <div class="card-title">{{ car['year'] }} {{ car['brand'] }} {{ car['model'] }}</div>
+            <div class="card-meta">
+                <span>{{ "{:,}".format(car['mileage']) }} mi</span>
+                <span class="meta-dot"></span>
+                <span>{{ car['fuel_type'] }}</span>
+                <span class="meta-dot"></span>
+                <span>{{ car['transmission'] }}</span>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="64" height="64">
+        <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+        <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+        <path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0H9"/>
+    </svg>
+    <h3>No cars found</h3>
+    <p>No {{ selected_title|lower if selected_title else '' }} title cars from {{ selected_brand }}. Try a different filter or <a href="{{ url_for('add_car') }}">list a car</a>.</p>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+Buid a Car market palce website in pure python 3.11 version:
+
+WEbsite name: "Manish Cars"
+
+implement search option. let users can add new car, along with car features , car picture, and a description box. let user add as many cars they want.
+Add search option on top of the site. buid html, css. and python. use any additional css and python webframeworks 
+
+# as user enters the website it has to list all the cars companies list let user select the choice of cars brands and only show the selected car brands.
+use sql lite database for storing data. simulate the data.
+
+use facebook marketplace as reference in UI and data reserpentation persepective.
+
+use this folder and i will create a virtual env for you. under the name venv

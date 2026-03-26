@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}{{ car['year'] }} {{ car['brand'] }} {{ car['model'] }} — Manish Cars{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+    <a href="{{ url_for('index') }}" class="back-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+            <line x1="19" y1="12" x2="5" y2="12"/>
+            <polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Back to listings
+    </a>
+
+    <div class="detail-layout">
+        <div class="detail-image-col">
+            {% if car['image_filename'] %}
+            <div class="detail-image">
+                <img src="{{ url_for('static', filename='uploads/' + car['image_filename']) }}"
+                     alt="{{ car['brand'] }} {{ car['model'] }}">
+            </div>
+            {% else %}
+            <div class="detail-image detail-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="80" height="80">
+                    <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+                    <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>
+                    <path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0H9"/>
+                    <line x1="10" y1="6" x2="10" y2="11"/>
+                    <line x1="5" y1="11" x2="19" y2="11"/>
+                </svg>
+                <span>No photo available</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-info-col">
+            <div class="detail-header">
+                <h1>{{ car['year'] }} {{ car['brand'] }} {{ car['model'] }}</h1>
+                <div class="detail-price-row">
+                    <div class="detail-price">${{ "{:,.0f}".format(car['price']) }}</div>
+                    <span class="title-badge title-badge-lg title-{{ car['title_status']|lower }}">{{ car['title_status'] }} Title</span>
+                </div>
+            </div>
+
+            <div class="detail-specs">
+                <div class="spec-item">
+                    <span class="spec-label">Mileage</span>
+                    <span class="spec-value">{{ "{:,}".format(car['mileage']) }} mi</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Fuel Type</span>
+                    <span class="spec-value">{{ car['fuel_type'] }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Transmission</span>
+                    <span class="spec-value">{{ car['transmission'] }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Color</span>
+                    <span class="spec-value">{{ car['color'] }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Year</span>
+                    <span class="spec-value">{{ car['year'] }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Brand</span>
+                    <span class="spec-value">{{ car['brand'] }}</span>
+                </div>
+                <div class="spec-item">
+                    <span class="spec-label">Title</span>
+                    <span class="spec-value">{{ car['title_status'] }}</span>
+                </div>
+            </div>
+
+            {% if car['features'] %}
+            <div class="detail-section">
+                <h2>Features</h2>
+                <div class="feature-tags">
+                    {% for feat in car['features'].split(',') %}
+                    <span class="feature-tag">{{ feat.strip() }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if car['description'] %}
+            <div class="detail-section">
+                <h2>Description</h2>
+                <p class="detail-description">{{ car['description'] }}</p>
+            </div>
+            {% endif %}
+
+            <div class="detail-actions">
+                <a href="mailto:contact@manishcars.com?subject=Inquiry about {{ car['year'] }} {{ car['brand'] }} {{ car['model'] }}"
+                   class="btn btn-primary btn-lg btn-full">Contact Seller</a>
+                <form action="{{ url_for('delete_car', car_id=car['id']) }}" method="POST"
+                      onsubmit="return confirm('Are you sure you want to remove this listing?');">
+                    <button type="submit" class="btn btn-danger btn-full">Remove Listing</button>
+                </form>
+            </div>
+
+            <div class="detail-date">
+                Listed on {{ car['created_at'][:10] if car['created_at'] else 'N/A' }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
